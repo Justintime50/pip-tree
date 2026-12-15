@@ -3,26 +3,22 @@ import os
 import re
 import sysconfig
 import time
+from collections.abc import Iterable
 from importlib.metadata import (
     Distribution,
     distributions,
 )
 from typing import (
     Any,
-    Dict,
-    Iterable,
-    List,
-    Set,
-    Tuple,
 )
 
 SITE_PACKAGES_PATH = sysconfig.get_paths()["platlib"]
 
 
-def generate_pip_tree(path: str = SITE_PACKAGES_PATH) -> Tuple[List[Dict[str, Any]], int]:
+def generate_pip_tree(path: str = SITE_PACKAGES_PATH) -> tuple[list[dict[str, Any]], int]:
     """Generate the Pip Tree of the virtual environment specified."""
     pip_tree_results = []
-    required_by_data: Dict[str, Set[str]] = {}
+    required_by_data: dict[str, set[str]] = {}
     package_count = 0
 
     packages = get_pip_package_list(path)
@@ -51,7 +47,7 @@ def get_pip_package_list(path: str = SITE_PACKAGES_PATH) -> Iterable[Distributio
     return packages
 
 
-def get_package_details(package: Distribution) -> Dict[str, Any]:
+def get_package_details(package: Distribution) -> dict[str, Any]:
     """Build a dictionary of details for a package from Pip."""
     package_location = package._path  # type:ignore
     package_updated_at = (
@@ -80,7 +76,7 @@ def get_package_details(package: Distribution) -> Dict[str, Any]:
     return package_details
 
 
-def _generate_reverse_requires_field(required_by_data: Dict[str, Set[str]], package_details: Dict[str, Any]):
+def _generate_reverse_requires_field(required_by_data: dict[str, set[str]], package_details: dict[str, Any]):
     """Generate a reversed list from the `requires` fields and create a
     collection of each `required_by` fields so each package can show what it's required by.
     """
