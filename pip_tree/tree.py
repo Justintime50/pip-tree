@@ -2,7 +2,6 @@ import datetime
 import os
 import re
 import sysconfig
-import time
 from collections.abc import Iterable
 from importlib.metadata import (
     Distribution,
@@ -13,6 +12,14 @@ from typing import (
 )
 
 SITE_PACKAGES_PATH = sysconfig.get_paths()["platlib"]
+
+# Matches the distribution name at the start of a requirement (eg: "foo-bar[extra]>=1.0")
+_REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)")
+
+
+def _normalize_name(name: str) -> str:
+    """Normalize a distribution name per PEP 503 so names that differ only by case or "-", "_" and "." compare equal."""
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def generate_pip_tree(path: str = SITE_PACKAGES_PATH) -> tuple[list[dict[str, Any]], int]:
@@ -30,7 +37,7 @@ def generate_pip_tree(path: str = SITE_PACKAGES_PATH) -> tuple[list[dict[str, An
 
     # Append the `required_by` field to each record created from `_generate_reverse_requires_field()`
     for item in pip_tree_results:
-        item["required_by"] = sorted(required_by_data.get(item["name"], []))
+        item["required_by"] = sorted(required_by_data.get(_normalize_name(item["name"]), []))
 
     final_output = sorted(pip_tree_results, key=lambda k: k["name"].lower())
 
@@ -51,7 +58,7 @@ def get_package_details(package: Distribution) -> dict[str, Any]:
     """Build a dictionary of details for a package from Pip."""
     package_location = package._path  # type:ignore
     package_updated_at = (
-        time.ctime(os.path.getctime(package_location))
+        datetime.datetime.fromtimestamp(os.path.getctime(package_location)).strftime("%Y-%m-%d")
         if package_location and os.path.exists(package_location)
         else "unknown"
     )
@@ -65,11 +72,7 @@ def get_package_details(package: Distribution) -> dict[str, Any]:
     package_details = {
         "name": package.metadata["Name"],
         "version": package.metadata["Version"],
-        "updated": (
-            datetime.datetime.strptime(package_updated_at, "%a %b %d %H:%M:%S %Y").strftime("%Y-%m-%d")
-            if package_updated_at != "unknown"
-            else "unknown"
-        ),
+        "updated": package_updated_at,
         "requires": sorted([item for sublist in requires_list for item in set(sublist)]),
     }
 
@@ -80,16 +83,8 @@ def _generate_reverse_requires_field(required_by_data: dict[str, set[str]], pack
     """Generate a reversed list from the `requires` fields and create a
     collection of each `required_by` fields so each package can show what it's required by.
     """
-    requires_list = [item for item in package_details["requires"]]
-    for required_by_package in requires_list:
-        word = re.compile(r"^(\w)+")
-        name_match = word.match(required_by_package)
-        required_by_package_name = name_match.group() if name_match is not None else ""
-
-        # If a package is listed, add to its set, otherwise create a new set
-        if required_by_package_name in required_by_data:
-            required_by_data[required_by_package_name].add(package_details["name"])
-        else:
-            required_by_data[required_by_package_name] = {package_details["name"]}
-
-    required_by_data = {key: set(value) for key, value in required_by_data.items()}
+    for requirement in package_details["requires"]:
+        name_match = _REQUIREMENT_NAME.match(requirement)
+        if name_match is not None:
+            # Key by the normalized name so Foo_Bar, foo-bar and foo.bar all match the same package
+            required_by_data.setdefault(_normalize_name(name_match.group(1)), set()).add(package_details["name"])
