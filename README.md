@@ -39,7 +39,7 @@ Virtual Env Usage:
     pip-tree
 
 Global Usage:
-    pip-tree --path "path/to/my_project/venv/lib/python3.9/site-packages"
+    pip-tree --path "path/to/my_project/venv/lib/python3.12/site-packages"
 
 Options:
     -h, --help            show this help message and exit
@@ -80,8 +80,8 @@ Generating Pip Tree Report...
         "requires": [
             "click>=7.1.2",
             "itsdangerous>=2.0",
-            "Jinja2>=3.0"
-            "Werkzeug>=2.0",
+            "Jinja2>=3.0",
+            "Werkzeug>=2.0"
         ],
         "required_by": []
     }
