@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v6.0.0 (2026-12-28)
+
+- BREAKING: Drops support for Python 3.10
+- Fixes `required_by` missing packages whose names contain `-`, `_` or `.` or differ in case from the requirement
+- Fixes a crash when formatting the `updated` date under a non-English locale
+- Excludes tests from built wheels
+- Migrates license metadata to an SPDX expression
+- Bumps development dependencies and the Codecov GitHub Action
+- Corrects the README sample output and usage path
+
 ## v5.0.0 (2025-11-18)
 
 - Drops support for Python 3.8 and 3.9

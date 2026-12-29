@@ -7,7 +7,7 @@ name = "pip-tree"
 description = "Get the dependency tree of your Python virtual environment via Pip."
 dynamic = ["version"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Justintime50" }]
 urls = { Homepage = "http://github.com/justintime50/pip-tree" }
