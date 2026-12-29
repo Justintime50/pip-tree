@@ -7,7 +7,9 @@ from pip_tree._version import __version__
 
 
 class PipTreeCli:
-    def __init__(self):
+    path: str
+
+    def __init__(self) -> None:
         parser = argparse.ArgumentParser(
             description="Get the dependency tree of your Python virtual environment via Pip."
         )
@@ -29,7 +31,7 @@ class PipTreeCli:
         )
         parser.parse_args(namespace=self)
 
-    def generate_console_output(self):
+    def generate_console_output(self) -> None:
         """Take the output of the dependency tree and print to console."""
         print("Generating Pip Tree report...")
 
@@ -40,7 +42,7 @@ class PipTreeCli:
         print(f'Pip Tree report complete! {package_count} dependencies found for "{self.path}".')
 
 
-def main():
+def main() -> None:
     PipTreeCli().generate_console_output()
 
 
